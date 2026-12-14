@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { gunzipSync, gzipSync } from "zlib";
 import { readCache, writeCache } from "@/lib/data/cache";
 import {
   alpacaRequestCount,
@@ -481,20 +482,31 @@ export function getBuildStatus(): BuildStatus {
 }
 
 // Parsed study kept in memory until the file changes (it is ~20 MB of JSON).
-const studyMemo = globalThis as unknown as { __pmStudyMemo?: { mtimeMs: number; file: StudyFile } };
+const studyMemo = globalThis as unknown as { __pmStudyMemo?: { path: string; mtimeMs: number; file: StudyFile } };
 
-export async function readStudy(): Promise<StudyFile | null> {
-  const file = path.join(process.cwd(), "data", "cache", `${SUMMARY_KEY}.json`);
+// Committed, gzipped copy of the last finished build. The live summary lives in data/cache, which
+// is not committed, so a deployed site (or a fresh clone) reads this snapshot instead.
+const SNAPSHOT_PATH = path.join(process.cwd(), "data", `premarket-study-${STUDY_PARAMS.version}.json.gz`);
+
+async function readStudyFrom(file: string, parse: (buf: Buffer) => StudyFile): Promise<StudyFile | null> {
   try {
     const { mtimeMs } = await fs.stat(file);
     const hit = studyMemo.__pmStudyMemo;
-    if (hit && hit.mtimeMs === mtimeMs) return hit.file;
-    const parsed = await readCache<StudyFile>(SUMMARY_KEY);
-    if (parsed) studyMemo.__pmStudyMemo = { mtimeMs, file: parsed };
+    if (hit && hit.path === file && hit.mtimeMs === mtimeMs) return hit.file;
+    const parsed = parse(await fs.readFile(file));
+    studyMemo.__pmStudyMemo = { path: file, mtimeMs, file: parsed };
     return parsed;
   } catch {
     return null;
   }
+}
+
+export async function readStudy(): Promise<StudyFile | null> {
+  const live = path.join(process.cwd(), "data", "cache", `${SUMMARY_KEY}.json`);
+  return (
+    (await readStudyFrom(live, (b) => JSON.parse(b.toString("utf-8")) as StudyFile)) ??
+    (await readStudyFrom(SNAPSHOT_PATH, (b) => JSON.parse(gunzipSync(b).toString("utf-8")) as StudyFile))
+  );
 }
 
 async function writeStudy(results: DayResult[], requests: number, final = false): Promise<void> {
@@ -510,6 +522,10 @@ async function writeStudy(results: DayResult[], requests: number, final = false)
     backtest: final ? await buildBacktestReport(gappers) : null,
   };
   await writeCache(SUMMARY_KEY, file);
+  // Refresh the committed snapshot once a build completes, so commit + push publishes it.
+  if (final && !process.env.VERCEL) {
+    await fs.writeFile(SNAPSHOT_PATH, gzipSync(Buffer.from(JSON.stringify(file)), { level: 9 }));
+  }
 }
 
 async function runBuild(lookbackDays: number, oldestFirst = false): Promise<void> {

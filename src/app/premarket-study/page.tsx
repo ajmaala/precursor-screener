@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { readStudy, STUDY_PARAMS } from "@/lib/study/premarket-builder";
+
+// The rebuild job is local-only (see /api/premarket-study/rebuild); a deployment shows the
+// committed snapshot and hides the button.
+const CAN_REBUILD = !process.env.VERCEL;
 import {
   byTag,
   bySector,
@@ -528,7 +532,7 @@ export default async function PremarketStudyPage({
           {STUDY_PARAMS.lookbackDays} trading days at ~90 requests/min). Start it below; the page fills in day by
           day.
         </p>
-        <RebuildButton />
+        {CAN_REBUILD && <RebuildButton />}
       </div>
     );
   }
@@ -592,7 +596,7 @@ export default async function PremarketStudyPage({
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-lg font-semibold">Pre-market Gapper Study</h1>
-          <RebuildButton />
+          {CAN_REBUILD && <RebuildButton />}
         </div>
         <p className="text-sm text-neutral-400 max-w-4xl">
           US stocks trading at least {pct(STUDY_PARAMS.minGapPct, 0)} above the prior close in the pre-market on real
