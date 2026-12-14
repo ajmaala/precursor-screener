@@ -1,0 +1,821 @@
+{
+  "generatedAt": "2026-11-25T12:40:18.954Z",
+  "sample": {
+    "window": "2026-04-30 to 2026-11-24",
+    "tickers": 559,
+    "newsDays": 10773,
+    "booms": 146,
+    "baseRateNewsDay": 0.004548408057179987
+  },
+  "method": "Bullish rules: weight = 1.5 * log2(shrunk boom lift), clamped to [-1.5, 4] and rounded to 0.5. Bearish rules: weight = -1.5 * log2(shrunk drop lift), clamped to [-3, 0]. Neutral-polarity taxonomy tags (PIPE, merger, reverse split...) use 1.5 * (max(0, log2 shrunk boom lift) - max(0, log2 shrunk drop lift)), since those days move both ways. Shrinkage prior = 2 pseudo-booms at the base rate. Confidence uses power = max(observed events, events expected at the base rate), where events are booms (bullish rules) or >=20% drops (bearish rules): >=5 medium, >=2 low, else very low. For current rules, 'very low' keeps the current weight and 'low' moves halfway. Taxonomy weights are scaled by 2/3 (low) or 1/2 (very low). Historical statistics on this sample, not predictions.",
+  "currentRules": [
+    {
+      "rule": "Being acquired (buyout premium)",
+      "currentWeight": 3,
+      "proposedWeight": 2.5,
+      "change": -0.5,
+      "confidence": "low",
+      "evidence": "n=19 news days, 2 booms, hit 10.5%, lift 23.14 (shrunk 1.92), P(+15%) 10.5%, P(<=-20%) 0.0% (lift 0.00); headline-only 2/4",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Dilution risk",
+      "currentWeight": -2,
+      "proposedWeight": -2,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=21 news days, 1 booms, hit 4.8%, lift 10.47 (shrunk 1.43), P(+15%) 9.5%, P(<=-20%) 0.0% (lift 0.00); headline-only 1/21",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Business win / deployment",
+      "currentWeight": 1.5,
+      "proposedWeight": 2,
+      "change": 0.5,
+      "confidence": "medium",
+      "evidence": "n=219 news days, 6 booms, hit 2.7%, lift 6.02 (shrunk 2.67), P(+15%) 6.8%, P(<=-20%) 5.5% (lift 2.91); headline-only 1/52",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Hot-sector theme",
+      "currentWeight": 1,
+      "proposedWeight": 2,
+      "change": 1,
+      "confidence": "medium",
+      "evidence": "n=225 news days, 5 booms, hit 2.2%, lift 4.89 (shrunk 2.32), P(+15%) 5.8%, P(<=-20%) 1.3% (lift 0.71); headline-only 3/100",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Analyst upgrade",
+      "currentWeight": 2,
+      "proposedWeight": 1.5,
+      "change": -0.5,
+      "confidence": "low",
+      "evidence": "n=94 news days, 2 booms, hit 2.1%, lift 4.68 (shrunk 1.65), P(+15%) 5.3%, P(<=-20%) 2.1% (lift 1.13); headline-only 2/76",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Shelf registration (future dilution)",
+      "currentWeight": -2,
+      "proposedWeight": -1,
+      "change": 1,
+      "confidence": "low",
+      "evidence": "n=49 news days, 1 booms, hit 2.0%, lift 4.49 (shrunk 1.35), P(+15%) 6.1%, P(<=-20%) 4.1% (lift 2.17); headline-only 0/28",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Dollar-sized deal/funding",
+      "currentWeight": 1,
+      "proposedWeight": 2,
+      "change": 1,
+      "confidence": "medium",
+      "evidence": "n=457 news days, 8 booms, hit 1.8%, lift 3.85 (shrunk 2.45), P(+15%) 5.3%, P(<=-20%) 5.5% (lift 2.90); headline-only 8/457",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Share offering (dilution)",
+      "currentWeight": -3,
+      "proposedWeight": -2,
+      "change": 1,
+      "confidence": "medium",
+      "evidence": "n=412 news days, 5 booms, hit 1.2%, lift 2.67 (shrunk 1.81), P(+15%) 5.3%, P(<=-20%) 5.8% (lift 3.09); headline-only 5/251",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Price target cut",
+      "currentWeight": -1.5,
+      "proposedWeight": -1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=91 news days, 1 booms, hit 1.1%, lift 2.42 (shrunk 1.24), P(+15%) 4.4%, P(<=-20%) 1.1% (lift 0.58); headline-only 1/90",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Partnership",
+      "currentWeight": 1,
+      "proposedWeight": 0.5,
+      "change": -0.5,
+      "confidence": "low",
+      "evidence": "n=753 news days, 4 booms, hit 0.5%, lift 1.17 (shrunk 1.11), P(+15%) 4.4%, P(<=-20%) 1.6% (lift 0.85); headline-only 3/212",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Regulatory approval",
+      "currentWeight": 3,
+      "proposedWeight": 3,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=200 news days, 1 booms, hit 0.5%, lift 1.10 (shrunk 1.03), P(+15%) 3.5%, P(<=-20%) 4.5% (lift 2.39); headline-only 1/147",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Bullish analyst rating",
+      "currentWeight": 1.5,
+      "proposedWeight": 0,
+      "change": -1.5,
+      "confidence": "low",
+      "evidence": "n=460 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.49), P(+15%) 2.6%, P(<=-20%) 0.7% (lift 0.35); headline-only 0/328",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Price target raised",
+      "currentWeight": 1.5,
+      "proposedWeight": 1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=192 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.70), P(+15%) 2.1%, P(<=-20%) 0.5% (lift 0.28); headline-only 0/192",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Legal/regulatory trouble",
+      "currentWeight": -1.5,
+      "proposedWeight": -0.5,
+      "change": 1,
+      "confidence": "low",
+      "evidence": "n=162 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.73), P(+15%) 0.0%, P(<=-20%) 0.6% (lift 0.33); headline-only 0/82",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Development milestone",
+      "currentWeight": 1.5,
+      "proposedWeight": 1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=150 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.75), P(+15%) 3.3%, P(<=-20%) 2.7% (lift 1.42); headline-only 0/40",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Positive trial/clinical data",
+      "currentWeight": 3,
+      "proposedWeight": 3,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=125 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.78), P(+15%) 7.2%, P(<=-20%) 4.0% (lift 2.12); headline-only 0/32",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "FDA designation",
+      "currentWeight": 1.5,
+      "proposedWeight": 1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=110 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.80), P(+15%) 2.7%, P(<=-20%) 0.9% (lift 0.48); headline-only 0/46",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Non-dilutive funding/assets",
+      "currentWeight": 1.5,
+      "proposedWeight": 1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=92 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.83), P(+15%) 6.5%, P(<=-20%) 4.3% (lift 2.31); headline-only 0/26",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Analyst downgrade",
+      "currentWeight": -2,
+      "proposedWeight": -2.5,
+      "change": -0.5,
+      "confidence": "medium",
+      "evidence": "n=92 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.83), P(+15%) 1.1%, P(<=-20%) 10.9% (lift 5.77); headline-only 0/87",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Regulatory/clinical setback",
+      "currentWeight": -3,
+      "proposedWeight": -3,
+      "change": 0,
+      "confidence": "medium",
+      "evidence": "n=71 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.86), P(+15%) 0.0%, P(<=-20%) 19.7% (lift 10.46); headline-only 0/18",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Layoffs/restructuring",
+      "currentWeight": -1,
+      "proposedWeight": -0.5,
+      "change": 0.5,
+      "confidence": "low",
+      "evidence": "n=50 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.90), P(+15%) 6.0%, P(<=-20%) 4.0% (lift 2.12); headline-only 0/18",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Buyback",
+      "currentWeight": 1,
+      "proposedWeight": 1,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=43 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.91), P(+15%) 4.7%, P(<=-20%) 2.3% (lift 1.23); headline-only 0/26",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "New contract/order",
+      "currentWeight": 1.5,
+      "proposedWeight": 1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=40 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.92), P(+15%) 0.0%, P(<=-20%) 2.5% (lift 1.33); headline-only 0/23",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Executive departure",
+      "currentWeight": -1,
+      "proposedWeight": -1,
+      "change": 0,
+      "confidence": "low",
+      "evidence": "n=35 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.93), P(+15%) 5.7%, P(<=-20%) 8.6% (lift 4.55); headline-only 0/9",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Bearish analyst rating",
+      "currentWeight": -1.5,
+      "proposedWeight": -1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=24 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.95), P(+15%) 0.0%, P(<=-20%) 4.2% (lift 2.21); headline-only 0/17",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Insider buying",
+      "currentWeight": 1,
+      "proposedWeight": 1,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=21 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.95), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/17",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Earnings miss",
+      "currentWeight": -2,
+      "proposedWeight": -2,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=17 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.96), P(+15%) 0.0%, P(<=-20%) 5.9% (lift 3.12); headline-only 0/3",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Earnings beat / record results",
+      "currentWeight": 2,
+      "proposedWeight": 2,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=16 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.96), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/0",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Listing compliance problem",
+      "currentWeight": -2.5,
+      "proposedWeight": -2.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=15 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.97), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/15",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Bankruptcy/going-concern risk",
+      "currentWeight": -3,
+      "proposedWeight": -3,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=11 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.98), P(+15%) 9.1%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/1",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Product recall",
+      "currentWeight": -1.5,
+      "proposedWeight": -1.5,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=4 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.99), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/2",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    },
+    {
+      "rule": "Guidance raised",
+      "currentWeight": 2,
+      "proposedWeight": 2,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=1 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 1.00), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/1",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Short-squeeze chatter",
+      "currentWeight": 1,
+      "proposedWeight": 1,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=0 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 1.00), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/0",
+      "basis": "boom lift (P(move >= +40%) vs base)"
+    },
+    {
+      "rule": "Guidance cut",
+      "currentWeight": -2,
+      "proposedWeight": -2,
+      "change": 0,
+      "confidence": "very low",
+      "evidence": "n=0 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 1.00), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/0",
+      "basis": "drop lift (P(move <= -20%) vs base)"
+    }
+  ],
+  "taxonomyCategories": [
+    {
+      "category": "merger_other",
+      "label": "Merger / reverse merger / business combination",
+      "polarity": "neutral",
+      "proposedWeight": 0,
+      "confidence": "low",
+      "evidence": "n=23 news days, 3 booms, hit 13.0%, lift 28.68 (shrunk 2.38), P(+15%) 26.1%, P(<=-20%) 17.4% (lift 9.23); headline-only 3/23",
+      "medianBoomGain": 0.8571428571428574,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "grant_funding",
+      "label": "Grant / non-dilutive funding",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=10 news days, 1 booms, hit 10.0%, lift 21.99 (shrunk 1.47), P(+15%) 20.0%, P(<=-20%) 10.0% (lift 5.31); headline-only 1/10",
+      "medianBoomGain": 0.5471167369901548,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "offering_pipe",
+      "label": "Offering: private placement / PIPE",
+      "polarity": "neutral",
+      "proposedWeight": 1,
+      "confidence": "medium",
+      "evidence": "n=86 news days, 6 booms, hit 7.0%, lift 15.34 (shrunk 3.35), P(+15%) 11.6%, P(<=-20%) 5.8% (lift 3.09); headline-only 6/86",
+      "medianBoomGain": 0.7751801898748091,
+      "dilutionAfterPct": 0.16666666666666666
+    },
+    {
+      "category": "buyout_target",
+      "label": "Buyout / takeover of the company (premium)",
+      "polarity": "bull",
+      "proposedWeight": 1,
+      "confidence": "low",
+      "evidence": "n=55 news days, 3 booms, hit 5.5%, lift 11.99 (shrunk 2.22), P(+15%) 7.3%, P(<=-20%) 1.8% (lift 0.96); headline-only 3/55",
+      "medianBoomGain": 0.4875100725221595,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "earnings_beat",
+      "label": "Earnings beat / record revenue / guidance raised",
+      "polarity": "bull",
+      "proposedWeight": 1,
+      "confidence": "low",
+      "evidence": "n=37 news days, 2 booms, hit 5.4%, lift 11.88 (shrunk 1.84), P(+15%) 21.6%, P(<=-20%) 2.7% (lift 1.43); headline-only 2/37",
+      "medianBoomGain": 0.8103720033794487,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "compliance_regained",
+      "label": "Regains listing compliance",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=22 news days, 1 booms, hit 4.5%, lift 9.99 (shrunk 1.43), P(+15%) 4.5%, P(<=-20%) 4.5% (lift 2.41); headline-only 1/22",
+      "medianBoomGain": 1.1183879093198992,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "ex_us_approval",
+      "label": "Non-US approval / CHMP opinion",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=36 news days, 1 booms, hit 2.8%, lift 6.11 (shrunk 1.39), P(+15%) 2.8%, P(<=-20%) 0.0% (lift 0.00); headline-only 1/36",
+      "medianBoomGain": 0.4059352028314731,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "acquirer",
+      "label": "Company acquires something",
+      "polarity": "neutral",
+      "proposedWeight": 0,
+      "confidence": "low",
+      "evidence": "n=84 news days, 2 booms, hit 2.4%, lift 5.23 (shrunk 1.68), P(+15%) 3.6%, P(<=-20%) 4.8% (lift 2.53); headline-only 2/84",
+      "medianBoomGain": 2.0453356582388844,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "offering",
+      "label": "Share offering / dilutive financing",
+      "polarity": "bear",
+      "proposedWeight": -2.5,
+      "confidence": "medium",
+      "evidence": "n=304 news days, 7 booms, hit 2.3%, lift 5.06 (shrunk 2.66), P(+15%) 6.9%, P(<=-20%) 7.2% (lift 3.84); headline-only 7/304",
+      "medianBoomGain": 0.8124118476727786,
+      "dilutionAfterPct": 0.2857142857142857
+    },
+    {
+      "category": "stake_investment",
+      "label": "Strategic / activist stake or equity investment",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=44 news days, 1 booms, hit 2.3%, lift 5.00 (shrunk 1.36), P(+15%) 2.3%, P(<=-20%) 0.0% (lift 0.00); headline-only 1/44",
+      "medianBoomGain": 0.7329863891112889,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "fda_approval",
+      "label": "FDA approval",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=48 news days, 1 booms, hit 2.1%, lift 4.58 (shrunk 1.35), P(+15%) 2.1%, P(<=-20%) 0.0% (lift 0.00); headline-only 1/48",
+      "medianBoomGain": 2.1374501992031867,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "filing_milestone",
+      "label": "NDA/BLA submission, FDA acceptance, PDUFA date",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=48 news days, 1 booms, hit 2.1%, lift 4.58 (shrunk 1.35), P(+15%) 8.3%, P(<=-20%) 2.1% (lift 1.11); headline-only 1/48",
+      "medianBoomGain": 0.7843645794738792,
+      "dilutionAfterPct": 1
+    },
+    {
+      "category": "licensing_other",
+      "label": "Licensing / partnership / collaboration (other)",
+      "polarity": "bull",
+      "proposedWeight": 1.5,
+      "confidence": "medium",
+      "evidence": "n=265 news days, 5 booms, hit 1.9%, lift 4.15 (shrunk 2.18), P(+15%) 5.7%, P(<=-20%) 1.9% (lift 1.00); headline-only 5/265",
+      "medianBoomGain": 1.0637720488466758,
+      "dilutionAfterPct": 0.4
+    },
+    {
+      "category": "device_clearance",
+      "label": "FDA 510(k)/De Novo clearance, CE mark",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "very low",
+      "evidence": "n=62 news days, 1 booms, hit 1.6%, lift 3.55 (shrunk 1.31), P(+15%) 6.5%, P(<=-20%) 1.6% (lift 0.86); headline-only 1/62",
+      "medianBoomGain": 0.4701986754966887,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "trial_progress",
+      "label": "Trial progress (first patient dosed, enrollment, initiation)",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "low",
+      "evidence": "n=158 news days, 2 booms, hit 1.3%, lift 2.78 (shrunk 1.47), P(+15%) 2.5%, P(<=-20%) 0.0% (lift 0.00); headline-only 2/158",
+      "medianBoomGain": 0.5681690292748462,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "data_readout",
+      "label": "Data/results announced (no positive wording)",
+      "polarity": "neutral",
+      "proposedWeight": -1.5,
+      "confidence": "low",
+      "evidence": "n=232 news days, 2 booms, hit 0.9%, lift 1.90 (shrunk 1.31), P(+15%) 6.0%, P(<=-20%) 9.5% (lift 5.03); headline-only 2/255",
+      "medianBoomGain": 0.724757124280471,
+      "dilutionAfterPct": 0.5
+    },
+    {
+      "category": "analyst_bull",
+      "label": "Analyst upgrade / initiation with Buy / PT raised",
+      "polarity": "bull",
+      "proposedWeight": 0.5,
+      "confidence": "low",
+      "evidence": "n=288 news days, 2 booms, hit 0.7%, lift 1.53 (shrunk 1.21), P(+15%) 3.1%, P(<=-20%) 0.3% (lift 0.18); headline-only 2/288",
+      "medianBoomGain": 1.6577735735692773,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "topline_positive",
+      "label": "Topline: met primary endpoint / stat-sig",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=157 news days, 1 booms, hit 0.6%, lift 1.40 (shrunk 1.11), P(+15%) 6.4%, P(<=-20%) 4.5% (lift 2.37); headline-only 0/57",
+      "medianBoomGain": 0.5795724465558196,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "analyst_bear",
+      "label": "Analyst downgrade / PT cut",
+      "polarity": "bear",
+      "proposedWeight": -2,
+      "confidence": "medium",
+      "evidence": "n=184 news days, 1 booms, hit 0.5%, lift 1.19 (shrunk 1.06), P(+15%) 2.7%, P(<=-20%) 6.0% (lift 3.17); headline-only 1/184",
+      "medianBoomGain": 0.6819787985865724,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "earnings_report",
+      "label": "Earnings report (routine)",
+      "polarity": "neutral",
+      "proposedWeight": -1,
+      "confidence": "medium",
+      "evidence": "n=1740 news days, 7 booms, hit 0.4%, lift 0.88 (shrunk 0.91), P(+15%) 4.5%, P(<=-20%) 3.2% (lift 1.68); headline-only 7/1740",
+      "medianBoomGain": 0.5795724465558196,
+      "dilutionAfterPct": 0.16666666666666666
+    },
+    {
+      "category": "data_presentation",
+      "label": "Presents data at a scientific meeting / publication",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "low",
+      "evidence": "n=507 news days, 2 booms, hit 0.4%, lift 0.87 (shrunk 0.93), P(+15%) 2.6%, P(<=-20%) 1.4% (lift 0.73); headline-only 2/507",
+      "medianBoomGain": 0.6066507684154743,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "analyst_reiterate",
+      "label": "Analyst maintains / reiterates rating",
+      "polarity": "neutral",
+      "proposedWeight": 0,
+      "confidence": "low",
+      "evidence": "n=561 news days, 2 booms, hit 0.4%, lift 0.78 (shrunk 0.88), P(+15%) 2.5%, P(<=-20%) 1.1% (lift 0.57); headline-only 2/561",
+      "medianBoomGain": 0.43766521929105906,
+      "dilutionAfterPct": 0.5
+    },
+    {
+      "category": "legal_lawfirm",
+      "label": "Legal / law-firm 'investigation' PR",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "medium",
+      "evidence": "n=358 news days, 1 booms, hit 0.3%, lift 0.61 (shrunk 0.83), P(+15%) 1.4%, P(<=-20%) 1.4% (lift 0.74); headline-only 1/358",
+      "medianBoomGain": 0.7065217391304348,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "reverse_split",
+      "label": "Reverse stock split",
+      "polarity": "neutral",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=368 news days, 1 booms, hit 0.3%, lift 0.60 (shrunk 0.82), P(+15%) 1.1%, P(<=-20%) 1.9% (lift 1.01); headline-only 1/368",
+      "medianBoomGain": 0.7177033492822966,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "investor_conference",
+      "label": "Investor-conference participation",
+      "polarity": "neutral",
+      "proposedWeight": 0,
+      "confidence": "low",
+      "evidence": "n=928 news days, 1 booms, hit 0.1%, lift 0.24 (shrunk 0.48), P(+15%) 1.6%, P(<=-20%) 0.3% (lift 0.17); headline-only 1/928",
+      "medianBoomGain": 0.41414141414141414,
+      "dilutionAfterPct": 0
+    },
+    {
+      "category": "offering_public",
+      "label": "Offering: public / registered direct / ATM / warrants",
+      "polarity": "bear",
+      "proposedWeight": -2.5,
+      "confidence": "medium",
+      "evidence": "n=174 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.72), P(+15%) 4.6%, P(<=-20%) 9.2% (lift 4.88); headline-only 0/174",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "product_launch",
+      "label": "Product / commercial launch",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=122 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.78), P(+15%) 2.5%, P(<=-20%) 0.8% (lift 0.43); headline-only 0/122",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "patent",
+      "label": "Patent",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=117 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.79), P(+15%) 2.6%, P(<=-20%) 1.7% (lift 0.91); headline-only 0/117",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "ai_theme",
+      "label": "AI theme",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=115 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.79), P(+15%) 2.6%, P(<=-20%) 1.7% (lift 0.92); headline-only 0/115",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "fda_designation",
+      "label": "FDA designation (BTD/Fast Track/Orphan/RMAT)",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=77 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.85), P(+15%) 5.2%, P(<=-20%) 1.3% (lift 0.69); headline-only 0/77",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "insider_sell",
+      "label": "Insider selling",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=71 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.86), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/71",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "data_positive_other",
+      "label": "Other positive / interim data",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=50 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.90), P(+15%) 6.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/55",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "exec_departure",
+      "label": "Executive departure",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=47 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.90), P(+15%) 4.3%, P(<=-20%) 2.1% (lift 1.13); headline-only 0/47",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "contract_gov",
+      "label": "Contract / government award / order",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=45 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.91), P(+15%) 0.0%, P(<=-20%) 2.2% (lift 1.18); headline-only 0/45",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "licensing_bigpharma",
+      "label": "Licensing/partnership with big pharma / medtech",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=43 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.91), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/43",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "insider_buy",
+      "label": "Insider buying",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=41 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.91), P(+15%) 2.4%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/41",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "fda_feedback",
+      "label": "FDA meeting / alignment / feedback",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=37 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.92), P(+15%) 10.8%, P(<=-20%) 8.1% (lift 4.30); headline-only 0/37",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "debt_financing",
+      "label": "Debt / royalty financing (non-equity)",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=37 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.92), P(+15%) 0.0%, P(<=-20%) 8.1% (lift 4.30); headline-only 0/37",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "reimbursement",
+      "label": "Reimbursement / CMS / coverage",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=36 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.92), P(+15%) 2.8%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/36",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "shelf",
+      "label": "Shelf registration (S-3/S-1)",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=32 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.93), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/32",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "delisting",
+      "label": "Listing deficiency / delisting notice",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=31 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.93), P(+15%) 0.0%, P(<=-20%) 3.2% (lift 1.71); headline-only 0/31",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "crypto_pivot",
+      "label": "Crypto / digital-asset treasury pivot",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=26 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.94), P(+15%) 7.7%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/26",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "buyback",
+      "label": "Buyback",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=25 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.95), P(+15%) 8.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/25",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "clinical_setback",
+      "label": "Clinical / regulatory setback (CRL, failed endpoint, hold)",
+      "polarity": "bear",
+      "proposedWeight": -3,
+      "confidence": "medium",
+      "evidence": "n=24 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.95), P(+15%) 0.0%, P(<=-20%) 37.5% (lift 19.90); headline-only 0/24",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "restructuring",
+      "label": "Layoffs / restructuring",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=19 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.96), P(+15%) 10.5%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/19",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "strategic_review",
+      "label": "Strategic review / alternatives",
+      "polarity": "neutral",
+      "proposedWeight": -1,
+      "confidence": "very low",
+      "evidence": "n=18 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.96), P(+15%) 0.0%, P(<=-20%) 22.2% (lift 11.79); headline-only 0/18",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "ind_clearance",
+      "label": "IND / CTA clearance",
+      "polarity": "bull",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=11 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.98), P(+15%) 0.0%, P(<=-20%) 9.1% (lift 4.82); headline-only 0/11",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "earnings_miss",
+      "label": "Earnings miss / guidance cut",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=9 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.98), P(+15%) 11.1%, P(<=-20%) 11.1% (lift 5.90); headline-only 0/9",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "bankruptcy",
+      "label": "Bankruptcy / going concern / wind-down",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=5 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.99), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/5",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    },
+    {
+      "category": "recall_warning",
+      "label": "Recall / FDA warning letter",
+      "polarity": "bear",
+      "proposedWeight": 0,
+      "confidence": "very low",
+      "evidence": "n=3 news days, 0 booms, hit 0.0%, lift 0.00 (shrunk 0.99), P(+15%) 0.0%, P(<=-20%) 0.0% (lift 0.00); headline-only 0/3",
+      "medianBoomGain": null,
+      "dilutionAfterPct": null
+    }
+  ]
+}

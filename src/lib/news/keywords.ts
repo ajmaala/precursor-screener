@@ -1,5 +1,5 @@
 /**
- * Deterministic keyword-matching catalyst tagger — not ML, not an LLM call. Simple substring
+ * Deterministic keyword-matching catalyst tagger — not ML, not an LLM call. Whole-word
  * matching against a hand-written keyword list per category. This is a placeholder taxonomy,
  * the same spirit as the precursor engine's placeholder weights (see MASTER_PROMPT.md): a
  * starting point to make the pipeline work end to end, not a claim that this list is complete
@@ -34,11 +34,23 @@ export const CATALYST_CATEGORIES: Record<string, string[]> = {
   "Global Markets": ["global markets", "stocks tumble", "stocks rally", "market selloff", "wall street"],
 };
 
+/**
+ * Whole-word match (with simple plural/past/-ing endings), not substring: plain `includes`
+ * tagged "ZIM Integrated Shipping" as Inflation/CPI ("shi-PPI-ng") and "award" as war.
+ */
+export function keywordRegex(keyword: string): RegExp {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${escaped}(?:s|es|d|ed|ing)?\\b`, "i");
+}
+
+const CATEGORY_PATTERNS = Object.entries(CATALYST_CATEGORIES).map(
+  ([category, keywords]) => [category, keywords.map(keywordRegex)] as const
+);
+
 export function tagHeadline(headline: string): string[] {
-  const lower = headline.toLowerCase();
   const tags: string[] = [];
-  for (const [category, keywords] of Object.entries(CATALYST_CATEGORIES)) {
-    if (keywords.some((kw) => lower.includes(kw))) {
+  for (const [category, patterns] of CATEGORY_PATTERNS) {
+    if (patterns.some((re) => re.test(headline))) {
       tags.push(category);
     }
   }

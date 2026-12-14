@@ -1,93 +1,153 @@
 import Link from "next/link";
-import { universe } from "@/lib/data/tickers";
-import { getDailyBars } from "@/lib/data/bars";
+import { getUniverse } from "@/lib/data/tickers";
+import { SectorFilter } from "@/components/SectorFilter";
+import { getDailyBarsMany } from "@/lib/data/bars";
 import { findGainerEvents } from "@/lib/precursor/events";
-import type { GainerEvent } from "@/types/market";
+import type { GainerEvent, GainerTier } from "@/types/market";
 
-// force-dynamic, not static/ISR: fetching a throttled universe (8s/request, see bars.ts) takes
-// well over Next's 60s static-generation budget. The on-disk cache in bars.ts already does the
-// caching job this would have duplicated, so plain per-request SSR is correct here, not a
-// workaround.
+// force-dynamic, not static/ISR: the first fetch of ~130 tickers' history can exceed Next's
+// static-generation budget. The on-disk cache in bars.ts already does the caching job, so plain
+// per-request SSR is correct here.
 export const dynamic = "force-dynamic";
 
-async function loadAllEvents(): Promise<{ event: GainerEvent; error?: string }[]> {
-  const results: { event: GainerEvent; error?: string }[] = [];
+const MAX_ROWS = 300;
 
-  for (const ticker of universe) {
-    try {
-      const bars = await getDailyBars(ticker.symbol);
-      if (bars.length === 0) continue;
-      const events = findGainerEvents(ticker.symbol, bars);
-      for (const event of events) results.push({ event });
-    } catch (err) {
-      console.error(`[events] fetch failed for ${ticker.symbol}:`, err);
-      results.push({
-        event: { ticker: ticker.symbol, date: "", gainPct: 0, tier: "notable" },
-        error: err instanceof Error ? err.message : "fetch failed",
-      });
-    }
-  }
-
-  return results.filter((r) => !r.error).sort((a, b) => b.event.gainPct - a.event.gainPct);
+interface EventRow {
+  event: GainerEvent;
+  name: string;
+  sector: string;
 }
 
-const tierColor: Record<string, string> = {
+async function loadAllEvents(): Promise<{
+  rows: EventRow[];
+  tickersWithData: number;
+  universeSize: number;
+  sectors: string[];
+}> {
+  const universe = await getUniverse();
+  const barsBySymbol = await getDailyBarsMany(universe.map((t) => t.symbol));
+  const rows: EventRow[] = [];
+
+  for (const ticker of universe) {
+    const bars = barsBySymbol.get(ticker.symbol);
+    if (!bars || bars.length === 0) continue;
+    for (const event of findGainerEvents(ticker.symbol, bars)) rows.push({ event, name: ticker.name, sector: ticker.sector });
+  }
+
+  rows.sort((a, b) => b.event.gainPct - a.event.gainPct);
+  const sectors = [...new Set(universe.map((t) => t.sector).filter((s): s is string => !!s))].sort();
+  return { rows, tickersWithData: barsBySymbol.size, universeSize: universe.length, sectors };
+}
+
+const tierColor: Record<GainerTier, string> = {
   notable: "text-yellow-400",
   big: "text-orange-400",
   monster: "text-red-400",
 };
 
-export default async function EventsPage() {
-  const results = await loadAllEvents();
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParams;
+  const sectorParam = Array.isArray(sp.sector) ? sp.sector[0] : sp.sector;
+  const sector = sectorParam ? sectorParam : null;
+  const { rows: allRows, tickersWithData, universeSize, sectors } = await loadAllEvents();
+  const rows = sector ? allRows.filter((r) => r.sector === sector) : allRows;
+  const shown = rows.slice(0, MAX_ROWS);
+  const tickersWithEvents = new Set(rows.map((r) => r.event.ticker)).size;
+  const tierCounts: Record<GainerTier, number> = { notable: 0, big: 0, monster: 0 };
+  for (const r of rows) tierCounts[r.event.tier]++;
 
   return (
     <div className="p-6 space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">Historical Gainer Explorer</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-lg font-semibold">Historical Gainer Explorer</h1>
+          <SectorFilter sectors={sectors} current={sector} />
+        </div>
         <p className="text-sm text-neutral-400 max-w-2xl">
-          Real single-day gains ≥20% found in the current (placeholder) universe&apos;s daily
-          history. Click a row to see the precursor window that preceded the spike.
+          Real single-day gains ≥20% in the daily history of the scan universe (core names plus
+          this month&apos;s most volatile liquid US stocks; {tickersWithData} of {universeSize}{" "}
+          tickers had data). Click a date to see the precursor window that preceded the spike.
         </p>
       </div>
 
-      {results.length === 0 ? (
+      {rows.length === 0 ? (
         <p className="text-sm text-neutral-500">
+          {sector ? <>No gainer events for sector &ldquo;{sector}&rdquo;. </> : null}
           No qualifying gainer events found in the current universe/history window, or the data
-          source is unreachable.
+          sources are unreachable.
         </p>
       ) : (
-        <table className="w-full text-sm border-collapse">
-          <thead>
-            <tr className="text-left text-neutral-500 border-b border-neutral-800 uppercase text-xs tracking-wide">
-              <th className="py-2 pr-4">Ticker</th>
-              <th className="py-2 pr-4">Date</th>
-              <th className="py-2 pr-4">Gain</th>
-              <th className="py-2 pr-4">Tier</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.map(({ event }) => (
-              <tr
-                key={`${event.ticker}-${event.date}`}
-                className="border-b border-neutral-900 hover:bg-neutral-900/60"
-              >
-                <td className="py-2 pr-4">
-                  <Link
-                    href={`/events/${encodeURIComponent(event.ticker)}/${event.date}`}
-                    className="text-sky-400 hover:underline font-medium"
-                  >
-                    {event.ticker}
-                  </Link>
-                </td>
-                <td className="py-2 pr-4 text-neutral-400 tabular-nums">{event.date}</td>
-                <td className="py-2 pr-4 text-emerald-400 font-medium tabular-nums">
-                  +{(event.gainPct * 100).toFixed(1)}%
-                </td>
-                <td className={`py-2 pr-4 ${tierColor[event.tier]}`}>{event.tier}</td>
-              </tr>
+        <>
+          <div className="flex flex-wrap gap-3 text-sm">
+            {(["monster", "big", "notable"] as const).map((tier) => (
+              <div key={tier} className="rounded border border-neutral-800 px-3 py-2">
+                <span className={`${tierColor[tier]} font-medium`}>{tier}</span>{" "}
+                <span className="tabular-nums text-neutral-300">{tierCounts[tier]}</span>
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+          <p className="text-xs text-neutral-500">
+            Showing top {shown.length} of {rows.length} events across {tickersWithEvents} tickers
+            {sector ? ` in ${sector}` : ""},
+            sorted by gain.
+          </p>
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="text-left text-neutral-500 border-b border-neutral-800 uppercase text-xs tracking-wide">
+                <th className="py-2 pr-4">Ticker</th>
+                <th className="py-2 pr-4">Name</th>
+                <th className="py-2 pr-4">Sector</th>
+                <th className="py-2 pr-4">Date</th>
+                <th className="py-2 pr-4">Gain</th>
+                <th className="py-2 pr-4">Tier</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map(({ event, name, sector: rowSector }) => (
+                <tr
+                  key={`${event.ticker}-${event.date}`}
+                  className="border-b border-neutral-900 hover:bg-neutral-900/60"
+                >
+                  <td className="py-2 pr-4">
+                    <Link
+                      href={`/ticker/${encodeURIComponent(event.ticker)}`}
+                      className="text-white hover:underline font-semibold"
+                    >
+                      {event.ticker}
+                    </Link>
+                  </td>
+                  <td className="py-2 pr-4 text-neutral-400 truncate max-w-[16rem]">{name}</td>
+                  <td className="py-2 pr-4 text-neutral-400">
+                    {rowSector ? (
+                      <Link href={`/events?sector=${encodeURIComponent(rowSector)}`} className="hover:underline">
+                        {rowSector}
+                      </Link>
+                    ) : (
+                      "n/a"
+                    )}
+                  </td>
+                  <td className="py-2 pr-4 tabular-nums">
+                    <Link
+                      href={`/events/${encodeURIComponent(event.ticker)}/${event.date}`}
+                      className="text-neutral-300 hover:underline"
+                      title="Precursor window before this spike"
+                    >
+                      {event.date}
+                    </Link>
+                  </td>
+                  <td className="py-2 pr-4 text-emerald-400 font-medium tabular-nums">
+                    +{(event.gainPct * 100).toFixed(1)}%
+                  </td>
+                  <td className={`py-2 pr-4 ${tierColor[event.tier]}`}>{event.tier}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { DisclaimerBanner } from "@/components/DisclaimerBanner";
+import { TickerSearch } from "@/components/TickerSearch";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,10 +45,17 @@ export default function RootLayout({
             <Link href="/scanner" className="hover:text-neutral-100">
               Forward Scanner
             </Link>
+            <Link href="/premarket-study" className="hover:text-neutral-100">
+              Pre-market Study
+            </Link>
+            <Link href="/catalyst-study" className="hover:text-neutral-100">
+              Catalyst Study
+            </Link>
             <Link href="/watchlist" className="hover:text-neutral-100">
               Watchlist
             </Link>
           </nav>
+          <TickerSearch />
         </header>
         <main className="flex-1">{children}</main>
       </body>

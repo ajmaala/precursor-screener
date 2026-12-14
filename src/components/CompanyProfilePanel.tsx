@@ -59,7 +59,7 @@ export function CompanyProfilePanel({
       {sectorMarketCap && sectorMarketCap.knownCount > 0 && (
         <div className="text-xs text-neutral-500 pt-1">
           <span>
-            {sector} sector market cap (this screener&apos;s universe only):{" "}
+            {`${sector} sector market cap (this screener's universe only): `}
             <span className="text-neutral-300">{formatMarketCap(sectorMarketCap.total)}</span>
             {" "}across {sectorMarketCap.knownCount} of {sectorMarketCap.totalPeers} name
             {sectorMarketCap.totalPeers === 1 ? "" : "s"}
@@ -68,7 +68,7 @@ export function CompanyProfilePanel({
             <span className="text-neutral-600">
               {" "}
               — only one name tagged to this sector in the placeholder universe, so this is just
-              {" "}{profile.name}&apos;s own market cap, not a real sector total.
+              {` ${profile.name}'s own market cap, not a real sector total.`}
             </span>
           )}
         </div>

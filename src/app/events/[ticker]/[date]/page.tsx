@@ -53,7 +53,7 @@ export default async function EventDetailPage({
 }) {
   const { ticker: rawTicker, date } = await params;
   const symbol = decodeURIComponent(rawTicker);
-  const ticker = getTicker(symbol);
+  const ticker = await getTicker(symbol);
   if (!ticker) notFound();
 
   let bars;
@@ -74,31 +74,40 @@ export default async function EventDetailPage({
 
   const [benchmarkBarsRaw, profile, fundamentals] = await Promise.all([
     ticker.benchmarkSymbol ? getDailyBars(ticker.benchmarkSymbol).catch(() => null) : Promise.resolve(null),
-    getCompanyProfile(symbol, ticker.name),
-    getFundamentals(symbol),
+    // Finnhub-backed helpers already swallow errors (e.g. no FINNHUB_API_KEY); the .catch is a
+    // belt-and-braces guard so a cache/IO failure can't take down the chart and score.
+    getCompanyProfile(symbol, ticker.name).catch(() => null),
+    getFundamentals(symbol).catch(() => null),
   ]);
   const benchmarkBars = benchmarkBarsRaw && benchmarkBarsRaw.length > 0 ? benchmarkBarsRaw : null;
 
-  const sectorPeers = getPeersInSector(ticker.sector);
-  const peerFundamentals = await Promise.all(
-    sectorPeers.map((peer) => (peer.symbol === symbol ? Promise.resolve(fundamentals) : getFundamentals(peer.symbol)))
+  // Sector market cap from the TradingView scan's marketCap (raw USD) — no per-peer Finnhub calls.
+  // Converted to millions to match Finnhub's convention used by formatMarketCap and the panels.
+  // Finnhub fundamentals (already millions) only backfill the ticker itself.
+  const toMillions = (usd: number | null | undefined) => (usd != null && usd > 0 ? usd / 1_000_000 : null);
+  const ownMarketCap = toMillions(ticker.marketCap) ?? fundamentals?.marketCapitalization ?? null;
+  const universePeers = await getPeersInSector(ticker.sector).catch(() => []);
+  const sectorPeers = universePeers.some((p) => p.symbol === symbol) ? universePeers : [...universePeers, ticker];
+  const peerMarketCaps = sectorPeers.map((peer) =>
+    peer.symbol === symbol ? ownMarketCap : toMillions(peer.marketCap)
   );
-  const peerMarketCaps = peerFundamentals.map((f) => f?.marketCapitalization ?? null);
   const sectorMarketCap = {
     total: peerMarketCaps.reduce((sum: number, v) => sum + (v ?? 0), 0),
     knownCount: peerMarketCaps.filter((v) => v !== null).length,
     totalPeers: sectorPeers.length,
   };
 
-  const sentimentMonths = await getInsiderSentiment(symbol, daysBefore(event.date, 90), event.date);
+  const sentimentMonths = await getInsiderSentiment(symbol, daysBefore(event.date, 90), event.date).catch(() => []);
   const { year: pmYear, month: pmMonth } = priorMonth(event.date);
   const priorMonthSentiment = sentimentMonths.find((m) => m.year === pmYear && m.month === pmMonth);
   const insiderActivity = priorMonthSentiment ? normalizeMspr(priorMonthSentiment.mspr) : null;
 
   const score = precursorScoreBeforeEvent(bars, event, defaultPrecursorConfig, benchmarkBars, null, insiderActivity);
 
-  const rawInsiderTransactions = await getInsiderTransactions(symbol, daysBefore(event.date, 14), event.date);
-  const insiderTransactions = await enrichWithRoles(symbol, rawInsiderTransactions);
+  const rawInsiderTransactions = await getInsiderTransactions(symbol, daysBefore(event.date, 14), event.date).catch(
+    () => []
+  );
+  const insiderTransactions = await enrichWithRoles(symbol, rawInsiderTransactions).catch(() => rawInsiderTransactions);
   const insiderMarkers = groupIntoMarkers(insiderTransactions);
 
   let headlines: NewsHeadline[] = [];
@@ -134,10 +143,10 @@ export default async function EventDetailPage({
         <h2 className="text-sm font-semibold text-neutral-300 mb-2">Company</h2>
         <div className="flex flex-col sm:flex-row gap-6 items-start">
           <CompanyProfilePanel profile={profile} sector={ticker.sector} sectorMarketCap={sectorMarketCap} />
-          {fundamentals?.marketCapitalization != null && sectorMarketCap.knownCount > 0 && (
+          {ownMarketCap != null && sectorMarketCap.knownCount > 0 && (
             <SectorMarketCapPie
               symbol={ticker.symbol}
-              symbolMarketCap={fundamentals.marketCapitalization}
+              symbolMarketCap={ownMarketCap}
               sectorTotal={sectorMarketCap.total}
               sector={ticker.sector}
               totalPeers={sectorMarketCap.totalPeers}
