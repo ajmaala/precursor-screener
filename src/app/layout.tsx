@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
@@ -15,9 +16,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Precursor studies what US stocks looked like before their biggest one-day gains: volume, range, " +
+  "news catalysts and pre-market gaps, with a live scanner for today's similar setups.";
+
 export const metadata: Metadata = {
-  title: "Precursor — US Equity Volatility Screener",
-  description: "Precursor-pattern detection for big-gainer setups across US-listed equities.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Precursor — US Equity Volatility Screener", template: "%s · Precursor" },
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "Precursor", url: SITE_URL, description: DESCRIPTION },
 };
 
 export default function RootLayout({

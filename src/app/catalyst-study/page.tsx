@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import { promises as fs } from "fs";
 import path from "path";
 import Link from "next/link";
 import type { CatalystStudy, CategoryStats, ExampleEvent, FollowGroup } from "@/lib/study/catalyst-types";
+
+export const metadata: Metadata = {
+  title: "Health Catalyst Study",
+  description: "Which news catalysts preceded big moves in health-care stocks, measured across real events.",
+};
+
 
 // Reads the JSON written by scripts/catalyst-study.mjs on each request, so a rerun shows up
 // without a rebuild.

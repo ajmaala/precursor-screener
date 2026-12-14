@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ShapeOfDaySection } from "@/components/premarket/ShapeOfDaySection";
+
+export const metadata: Metadata = {
+  title: "Shape of the Day",
+  description: "Typical intraday paths of gapping stocks: when the high and low of the day come.",
+};
+
 
 // The section reads data/shape-of-day.json on each request, so a rebuilt file shows up at once.
 export const dynamic = "force-dynamic";

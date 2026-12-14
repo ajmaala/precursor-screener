@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { SectorFilter } from "@/components/SectorFilter";
 import { TodaysCandidates } from "@/components/premarket/TodaysCandidatesSection";
 import { MARKET_SECTORS } from "@/lib/data/tradingview";
 import { HEALTH_FILTER } from "@/lib/study/gapper-odds";
+
+export const metadata: Metadata = {
+  title: "Today’s Pre-market Gappers",
+  description: "Today’s pre-market gappers with historical odds from similar past gaps.",
+};
+
 
 export const dynamic = "force-dynamic";
 

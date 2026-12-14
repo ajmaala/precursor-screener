@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getUniverse } from "@/lib/data/tickers";
 import { getDailyBarsMany } from "@/lib/data/bars";
@@ -13,6 +14,12 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { SectorFilter } from "@/components/SectorFilter";
 import type { PrecursorScore } from "@/types/precursor";
 import type { Bar, MarketRow, Ticker } from "@/types/market";
+
+export const metadata: Metadata = {
+  title: "Forward Precursor Scanner",
+  description: "Today’s US stocks whose recent price and volume resemble the setups seen before past big gainers.",
+};
+
 
 export const revalidate = 0; // forward scanner should reflect the most recent available bars
 export const dynamic = "force-dynamic";

@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PremarketDoubleSection } from "@/components/premarket/PremarketDoubleSection";
+
+export const metadata: Metadata = {
+  title: "Pre-market Doubles",
+  description: "What happened to stocks that doubled pre-market.",
+};
+
 
 // Preview of the "Pre-market doubles" section on its own. The same section is part of /premarket-study.
 export const dynamic = "force-dynamic";

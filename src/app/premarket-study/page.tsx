@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { readStudy, STUDY_PARAMS } from "@/lib/study/premarket-builder";
 
@@ -43,6 +44,12 @@ import { TodaysCandidatesSection } from "@/components/premarket/TodaysCandidates
 import { ShapeOfDaySection } from "@/components/premarket/ShapeOfDaySection";
 import { PremarketDoubleSection } from "@/components/premarket/PremarketDoubleSection";
 import { SectorFilter } from "@/components/SectorFilter";
+
+export const metadata: Metadata = {
+  title: "Pre-market Gapper Study",
+  description: "How US stocks gapping 10%+ pre-market actually traded after the open: run-ups, drawdowns, time of the high and exit returns.",
+};
+
 
 export const dynamic = "force-dynamic";
 

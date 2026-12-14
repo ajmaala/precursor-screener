@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getUniverse } from "@/lib/data/tickers";
 import { SectorFilter } from "@/components/SectorFilter";
 import { getDailyBarsMany } from "@/lib/data/bars";
 import { findGainerEvents } from "@/lib/precursor/events";
 import type { GainerEvent, GainerTier } from "@/types/market";
+
+export const metadata: Metadata = {
+  title: "Historical Gainer Explorer",
+  description: "Real US stocks that gained big in one day, and what their price, volume and news looked like in the days before.",
+};
+
 
 // force-dynamic, not static/ISR: the first fetch of ~130 tickers' history can exceed Next's
 // static-generation budget. The on-disk cache in bars.ts already does the caching job, so plain
